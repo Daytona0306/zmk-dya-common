@@ -1,0 +1,4 @@
+name: zmk-dya-common
+build:
+  settings:
+    dts_root: .
