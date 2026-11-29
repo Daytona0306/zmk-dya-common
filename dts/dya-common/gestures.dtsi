@@ -10,6 +10,11 @@
  *     +0 矢印 / +1 タブ / +2 仮想デスクトップ / +3 ナビ / +4 ウィンドウ / +5 PowerToys
  *
  * 任意: DYA_GESTURE_TRANSFORM  ルート先頭の軸変換。既定は X/Y とも反転。
+ * 任意: DYA_GESTURE_LAYER_ARROW / _TAB / _VDESKTOP / _NAV / _WIN / _POWERTOYS
+ *       1枚だけ番号が飛んでいる機種向けに、そのセットのレイヤー番号を個別に指定する。
+ *       指定しなければ BASE からの連番。
+ *       例: moNa2 は矢印が 6、7 が Bluetooth、タブ以降が 8〜12 なので
+ *           BASE_LAYER 7 + LAYER_ARROW 6 にしている。
  */
 #ifndef DYA_GESTURE_LISTENER
 #error "DYA_GESTURE_LISTENER を定義してから include すること"
@@ -161,6 +166,25 @@
 };
 
 /* 3. トラックボール信号のルーティング設定 */
+#ifndef DYA_GESTURE_LAYER_ARROW
+#define DYA_GESTURE_LAYER_ARROW     (DYA_GESTURE_BASE_LAYER + 0)
+#endif
+#ifndef DYA_GESTURE_LAYER_TAB
+#define DYA_GESTURE_LAYER_TAB       (DYA_GESTURE_BASE_LAYER + 1)
+#endif
+#ifndef DYA_GESTURE_LAYER_VDESKTOP
+#define DYA_GESTURE_LAYER_VDESKTOP  (DYA_GESTURE_BASE_LAYER + 2)
+#endif
+#ifndef DYA_GESTURE_LAYER_NAV
+#define DYA_GESTURE_LAYER_NAV       (DYA_GESTURE_BASE_LAYER + 3)
+#endif
+#ifndef DYA_GESTURE_LAYER_WIN
+#define DYA_GESTURE_LAYER_WIN       (DYA_GESTURE_BASE_LAYER + 4)
+#endif
+#ifndef DYA_GESTURE_LAYER_POWERTOYS
+#define DYA_GESTURE_LAYER_POWERTOYS (DYA_GESTURE_BASE_LAYER + 5)
+#endif
+
 #ifndef DYA_GESTURE_TRANSFORM
 #define DYA_GESTURE_TRANSFORM (INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)
 #endif
@@ -169,9 +193,9 @@
     /* 指定したレイヤーにプロセッサを紐付ける。
      * 先頭の transform は必須。route は base チェーンを置き換えるため、
      * ここに書かないとジェスチャーが軸変換前の生符号を見て上下左右が逆になる。 */
-    #define DYA_GESTURE_ROUTE(NAME, OFFSET, PROC) \
+    #define DYA_GESTURE_ROUTE(NAME, LAYER, PROC) \
         route_gest_##NAME { \
-            layers = <(DYA_GESTURE_BASE_LAYER + OFFSET)>; \
+            layers = <LAYER>; \
             input-processors = < \
                 &zip_xy_transform DYA_GESTURE_TRANSFORM \
                 &PROC \
@@ -179,10 +203,10 @@
             >; \
         };
 
-    DYA_GESTURE_ROUTE(arrow,     0, arrow_gest_proc)
-    DYA_GESTURE_ROUTE(tab,       1, tab_gest_proc)
-    DYA_GESTURE_ROUTE(vdesktop,  2, vdesktop_gest_proc)
-    DYA_GESTURE_ROUTE(nav,       3, nav_gest_proc)
-    DYA_GESTURE_ROUTE(win,       4, win_gest_proc)
-    DYA_GESTURE_ROUTE(powertoys, 5, powertoys_gest_proc)
+    DYA_GESTURE_ROUTE(arrow, DYA_GESTURE_LAYER_ARROW, arrow_gest_proc)
+    DYA_GESTURE_ROUTE(tab, DYA_GESTURE_LAYER_TAB, tab_gest_proc)
+    DYA_GESTURE_ROUTE(vdesktop, DYA_GESTURE_LAYER_VDESKTOP, vdesktop_gest_proc)
+    DYA_GESTURE_ROUTE(nav, DYA_GESTURE_LAYER_NAV, nav_gest_proc)
+    DYA_GESTURE_ROUTE(win, DYA_GESTURE_LAYER_WIN, win_gest_proc)
+    DYA_GESTURE_ROUTE(powertoys, DYA_GESTURE_LAYER_POWERTOYS, powertoys_gest_proc)
 };
